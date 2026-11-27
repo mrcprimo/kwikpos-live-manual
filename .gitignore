@@ -40,3 +40,13 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Playwright login session (never commit)
+.auth/
+
+# Throwaway debugging scripts (anything in tools/ starting with "_")
+tools/_*
+
+# Playwright output if ever run with its test runner
+playwright-report/
+test-results/

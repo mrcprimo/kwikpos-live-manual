@@ -1,59 +1,53 @@
-# KwikposLiveManual
+# KwikPOS Live User Manual
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.27.
+A searchable web version of the **KwikPOS Live User Manual** (OneClickTech, 2026), with screenshots taken from the live dashboard at <https://insights.kwikpos.ph/kwikpos-live-sales/>.
 
-## Development server
+Built with Angular 19. Every page is prerendered to static HTML at build time.
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Develop
 
 ```bash
-ng generate component component-name
+npm install
+npm start            # http://localhost:4200
+npm run build        # output in dist/kwikpos-live-manual/browser (static files)
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Editing content
 
-```bash
-ng generate --help
-```
+All manual text lives in [`src/app/manual/content.ts`](src/app/manual/content.ts), organized as chapters → topics. Each topic has:
 
-## Building
+- `title`, `summary`, `appPath` (where the screen is in KwikPOS Live)
+- `shot`: a screenshot file name in `public/screenshots/` (without `.jpg`)
+- `body`: a small Markdown subset: paragraphs, `### ` headings, `- ` / `1. ` lists (indent to nest), `> ` notes, `**bold**` and `` `code` ``
 
-To build the project run:
+Adding a topic to `content.ts` adds it to the sidebar, search, chapter page, previous/next links and the prerendered routes automatically.
 
-```bash
-ng build
-```
+## Refreshing screenshots
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Screenshots are captured with Playwright using your installed Google Chrome.
 
-## Running unit tests
+1. Sign in (opens a Chrome window; log in yourself, the session is saved to `.auth/`, which is git-ignored):
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+   ```bash
+   node tools/login.mjs
+   ```
 
-```bash
-ng test
-```
+2. Capture every page from the KwikPOS Live menu into `public/screenshots/`:
 
-## Running end-to-end tests
+   ```bash
+   node tools/capture.mjs            # all pages
+   node tools/capture.mjs inventory  # only routes containing "inventory"
+   ```
 
-For end-to-end (e2e) testing, run:
+3. Capture the numbered step-by-step guide images into `public/guides/`:
 
-```bash
-ng e2e
-```
+   ```bash
+   node tools/guides.mjs                    # all guides
+   node tools/guides.mjs create-department  # guides whose id contains this text
+   ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+   Guides are defined in [`src/app/manual/guides.ts`](src/app/manual/guides.ts). Each marker targets a button, a form field (by its label), text, or a CSS selector; the script draws a highlight and a numbered circle on it, and the site shows the same numbers next to each step. If a target can't be found, the script prints `WARN` and writes the visible controls to `.auth/missing-*.txt`.
 
-## Additional Resources
+   The guide script only clicks buttons that open a form (`Add…`, `New…`, `Create…`, `Notify When Offline`) and a few read-only view switches (drill-down links, form tabs, the settings and notification panels). It never types, saves, deletes, pings, syncs, backs up or zaps.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The screenshot capture script only navigates; it never clicks buttons. It blurs any email addresses on the page before taking each screenshot. Review the images for other sensitive data (sales figures, staff names) before publishing.
