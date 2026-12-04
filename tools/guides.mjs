@@ -8,9 +8,9 @@ import { GUIDES, guideImage } from '../src/app/manual/guides.ts';
 
 const BASE = 'https://insights.kwikpos.ph/kwikpos-live-sales/';
 // Buttons that only OPEN a form or panel. Nothing that saves, deletes, pings, syncs or zaps.
-const SAFE_OPEN = /^\s*\+?\s*(Add|New|Create)\b|^Notify When Offline$/i;
+const SAFE_OPEN = /^\s*\+?\s*(Add|New|Create)\b|^(Notify When Offline|Shift Settings|Targets & Velocity|Bulk Classifier)$/i;
 // Read-only view switches: drill-downs and form tabs.
-const SAFE_VIEW_TEXT = /^(Transactions|Product Image|Pricing & Options|Inventory & System|Value Preset|Group Preset|Item Visibility)$/;
+const SAFE_VIEW_TEXT = /^(Transactions|Product Image|Pricing & Options|Inventory & System|Value Preset|Group Preset|Item Visibility|Create your first group|Go to Source Templates)$/;
 // The archive icon only opens a confirmation window; the script never presses its Archive button.
 const SAFE_VIEW_SELECTOR = /pi-(cog|bell)\b|^tbody a\.url$|^button\[ptooltip=\"More Actions\"\]$|^tbody button:has\(\.pi-folder\)$/;
 fs.mkdirSync('public/guides', { recursive: true });
@@ -23,6 +23,17 @@ await context.addInitScript(s => {
   for (const [k, v] of Object.entries(s)) if (sessionStorage.getItem(k) === null) sessionStorage.setItem(k, v);
 }, session);
 const page = await context.newPage();
+// Stop early if the saved login has expired: the app still loads, but every data request returns 401
+// and the screenshots would show empty pages.
+let unauthorized = 0;
+page.on('response', r => { if (r.status() === 401 && r.url().includes('/kwikpos-live')) unauthorized++; });
+async function assertSignedIn() {
+  if (unauthorized > 0) {
+    console.error('Session expired (the API returned 401). Sign in again with: node tools/login.mjs');
+    await browser.close();
+    process.exit(2);
+  }
+}
 
 /** Runs in the page: find each target, draw boxes + numbered circles, return crop rect. */
 function annotate({ markers, start, crop, scopeText }) {
@@ -129,6 +140,7 @@ for (const g of GUIDES.filter(g => g.id.includes(filter))) {
     await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(/^(sales|dashboard)/.test(route) ? 7500 : 4000);
     await page.addStyleTag({ content: '.layout-sidebar{pointer-events:none!important}' });
+    await assertSignedIn();
 
     if (!shot.crop) {
       // Page-level shot: grow the viewport to the page height so every marker is on screen.
@@ -146,7 +158,10 @@ for (const g of GUIDES.filter(g => g.id.includes(filter))) {
     for (const v of shot.view || []) {
       if (v.text) {
         if (!SAFE_VIEW_TEXT.test(v.text)) throw new Error(`Refusing view click "${v.text}"`);
-        await page.locator('a:visible, button:visible, li:visible, span:visible').filter({ hasText: new RegExp('^\\s*' + v.text.replace(/[&]/g, '\\$&') + '\\s*$') }).first().click();
+        // Prefer links, buttons and menu items; fall back to any element with exactly this text.
+        const clickable = page.locator('a:visible, button:visible, li:visible, span:visible').filter({ hasText: new RegExp('^\\s*' + v.text.replace(/[&()]/g, '\\$&') + '\\s*$') });
+        if (await clickable.count()) await clickable.first().click();
+        else await page.getByText(v.text, { exact: true }).filter({ visible: true }).first().click();
       } else if (v.selector) {
         if (!SAFE_VIEW_SELECTOR.test(v.selector)) throw new Error(`Refusing view click "${v.selector}"`);
         await page.locator(v.selector).first().click(v.selector.startsWith('tbody a') ? { position: { x: 12, y: 8 } } : {});

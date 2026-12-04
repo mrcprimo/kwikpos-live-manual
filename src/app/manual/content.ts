@@ -312,6 +312,89 @@ This page lets you view two reports side by side to compare performance across t
 - **Comparative tables:** After you click **Compare**, the two tables appear side by side, each with its own search and page controls.
 `,
       },
+      {
+        id: 'staff-attendance',
+        title: 'Staff Attendance',
+        shot: 'sales-attendance',
+        appPath: 'Sales › Reports › Staff Attendance',
+        summary: 'Digital time records (DTR): time in and out, late minutes and overtime per staff.',
+        body: `
+**Staff Attendance – Digital DTR** shows each staff member's shift schedule and actual time in and out, and keeps a log of manual adjustments.
+
+### Find records
+- **Collection**, **Group** and **Branch:** choose which branches to include.
+- **Month:** pick the month to view (for example 11/2026).
+- **Filter by Staff Name:** choose one or more staff, or type in **Search staff name...**.
+
+### Read the table
+Each row is one staff member on one date:
+
+- **Employee Info** and **Date**
+- **Shift Schedule:** the shift they were scheduled for.
+- **Time In** and **Time Out:** their actual clock times.
+- **Total Working Hrs**, **Late (Mins)** and **OT (Hrs)** (overtime).
+- **Override Reason:** the reason recorded when a time was adjusted manually.
+- **Status** and **Actions**
+
+### Export
+Click **Export DTR** to download the time records.
+
+### Shift Settings
+Click **Shift Settings** at the top right to set the schedules used for late and overtime:
+
+- **Global Shift Defaults:** the **Global Shift Start**, **Global Shift End** and **Grace Period (Mins)** that apply to everyone. The grace period is how many minutes after the shift start a time-in still counts as on time.
+- **Staff Default Schedules:** give a staff member their own **Default Shift Start** and **Default Shift End**. Anyone without their own times uses the global shift. **Reset All to Global** clears all individual schedules.
+- Click **Save Changes** to apply, or **Cancel** to close without saving.
+`,
+      },
+      {
+        id: 'bir-report',
+        title: 'BIR Report',
+        shot: 'sales-birreport',
+        appPath: 'Sales › Reports › BIR Report',
+        summary: 'Monthly BIR summary of sales, deductions and VAT for one branch.',
+        body: `
+The **BIR Summary Report** gives one branch's monthly sales summary for BIR (Bureau of Internal Revenue) reporting.
+
+### Run the report
+1. Choose the **Month**.
+2. Choose the **Branch**. The report covers one branch at a time.
+3. Click **Apply**. Click **Clear** to start over.
+4. Click **Excel** to download the report.
+
+### What it shows
+- **Summary cards:** **Gross Sales**, **Net Sales**, **Total Deductions** and **VAT Payable** for the month.
+- **Company details:** the company name with the **Software Name**, **Serial No.**, **Machine No.** and **Terminal No.** printed on BIR reports.
+- **Report table:** the detailed figures for the month, shown after you click **Apply**.
+`,
+      },
+      {
+        id: 'custom-report',
+        title: 'Custom Report',
+        shot: 'sales-custom-report',
+        appPath: 'Sales › Reports › Custom Report',
+        summary: 'Build your own chart from groups of items, and save it as a report.',
+        body: `
+The **Report Builder** lets you make your own chart by grouping items together, for example comparing "Chocolate Flavors" against "Fruit Flavors".
+
+### The screen
+- **Period:** choose the **year**, then **ALL** or a single month (**JAN** to **DEC**).
+- **Report tabs:** your saved reports appear as tabs. Click **+ New Report** to start another.
+- **Report Configuration** (left): the report's settings. Click **Configuration** (or the arrow) to show or hide it.
+- **Live Preview** (right): the chart, updated as you change the settings.
+- **Back:** leave the builder.
+
+### Build a report
+1. Enter a **Report Name**.
+2. Choose the **Data Source** (for example **Finished Goods**).
+3. Choose the **Calculation Type**: **Sales** (total sales amount) or **Count** (number of items sold).
+4. Choose the **Chart Type**: **Pie**, **Vertical Bar** or **Horizontal Bar**.
+5. Under **Groups**, click **Create your first group**. Enter a **Group Name** and choose the items in **Select Items**, then click **Save**. Add as many groups as you need; each group becomes one slice or bar.
+6. Check the **Live Preview**, then click **Save Report**.
+
+> Each item can belong to only one group. Items already used in another group are greyed out. Remove an item from its group first if you want to move it.
+`,
+      },
     ],
   },
 
@@ -663,6 +746,33 @@ Click the green grid icon in the **Action** column to open a template's product 
 
 ### Deploying to the POS
 When the items, images, prices and customizations are ready, click the green **Apply** button at the top right. This immediately sends the template to the selected POS terminals.
+`,
+      },
+      {
+        id: 'inventory-items',
+        title: 'Inventory Items',
+        shot: 'product-inventoryitems',
+        appPath: 'Product Maintenance › Product › Inventory Items',
+        summary: 'Choose which raw materials each branch tracks in its inventory.',
+        body: `
+**Inventory Items** sets up branch-specific raw material lists. You start from a product template, pick the branches, and exclude the raw materials a branch does not stock.
+
+### Summary cards
+- **Saved Inventory Configurations:** how many branch inventory setups are active.
+- **Source Product Templates:** how many master templates you can start from.
+- **Active Inventory Branches:** how many branches have a custom inventory.
+
+### Tabs
+- **Saved Inventory Materials:** your saved setups, with the **Template Name**, **Assigned Branches**, **Excluded Materials** and **Terminal**. Click **Edit** on a row to change its exclusions or branches.
+- **Source Templates:** the master product templates (from **Items Template**) you can build from, with their **Status**, **Available Branches** and **Terminal**.
+
+### Set up a branch's inventory
+1. Open the **Source Templates** tab (or click **Go to Source Templates** when nothing is saved yet).
+2. Find the template with the search box, and click **Configure Exclusions** on its row.
+3. Choose the branches, and select the raw materials to exclude for them.
+4. Save. The setup then appears under **Saved Inventory Materials**.
+
+> Use the refresh button next to the search box to reload the lists.
 `,
       },
       {
@@ -1158,7 +1268,7 @@ This report is a history of every change to warehouse stock. Use the three tabs 
     number: '07',
     title: 'Store Inventory',
     icon: 'shelf',
-    intro: 'Check stock levels at each branch.',
+    intro: 'Check stock levels at each branch, and analyze ingredient usage and demand.',
     topics: [
       {
         id: 'store-inventory-report',
@@ -1179,6 +1289,109 @@ This report is a history of every change to warehouse stock. Use the three tabs 
 ### Stock tracking
 - **Inventory table:** Lists all products. Quantities are color-coded: **green** above the minimum, **yellow** at the minimum, and **red** below the minimum, at zero, or negative.
 - **Item movements:** Click an item to see its **Stock Movements**, with the date, time and quantity change (for example −1.00 pcs) behind its current stock at that branch.
+`,
+      },
+      {
+        id: 'bom-report',
+        title: 'BOM Report',
+        shot: 'inventory-bomreport',
+        appPath: 'Inventory Maintenance › Store Inventory › BOM Report',
+        summary: 'Raw materials that sales should have used, compared with what was actually used.',
+        body: `
+The **Inventory Reflection in BOM** report tracks raw material consumption based on your finished goods sales and their recipes (bill of materials, set up in **Composition**).
+
+### Summary cards
+- **Finished Goods Sold:** how many finished products were sold.
+- **Total Target Consumption:** the raw materials those sales should have used, according to their recipes.
+- **Actual Physical Usage:** the raw materials actually used.
+- **Unaccounted Variance:** the difference, as a quantity and a percentage. A large variance can point to waste, spills, wrong recipes or unrecorded movements.
+
+### Use the report
+1. Choose the branch in **Branch Selector**.
+2. Set the dates in **Select Date Range**.
+3. Search by finished product, barcode or material, and use the view and filter buttons next to the search box.
+4. Review the **Bill of Materials (BOM) Consumption Table**: **Barcode**, **Finished Product**, **Category**, **Qty Sold**, **Cost Price** and **Status**.
+5. Click **Export Excel** to download it.
+`,
+      },
+      {
+        id: 'stock-demand',
+        title: 'Stock Demand',
+        shot: 'inventory-stock-demand',
+        appPath: 'Inventory Maintenance › Store Inventory › Stock Demand',
+        summary: 'How many days your stock will last, and which items need reordering.',
+        body: `
+**Stock Coverage & Demand Intelligence** tracks how fast each item is used and how many days your current stock will last, and warns you before you run low.
+
+### Key terms
+- **ADU (Average Daily Usage):** total consumption divided by the number of active selling days.
+- **Coverage:** how many days the current stock will last at the current ADU.
+- **Buffer Policy (User):** the movement class you set for an item (**FAST**, **MEDIUM** or **SLOW**) and its target days, for example **FAST (7d)**. It decides when **Low Coverage** is triggered.
+- **Actual Velocity (System):** the movement class the system calculates from real sales. If it differs from your Buffer Policy, the policy may need changing.
+
+### Summary cards
+- **Total Monitored SKUs:** items being tracked.
+- **Low Coverage Alerts:** items whose coverage is at or below their target. These need reordering.
+- **Healthy Coverage:** items with more coverage than their target.
+- **Zero Sales / New SKUs:** items with no recent sales, or too new to have a usage history.
+
+### Find items
+- Filter by **Branch**, **Classification** and **Status**, or search by name, SKU or category. Click **Reset** to clear the filters.
+- **Velocity Drift:** shows only items whose Buffer Policy does not match their Actual Velocity.
+
+### The table
+Each row shows the product and SKU, branch, **Buffer Policy**, **Actual Velocity**, **ADU**, **Current Stock**, **Coverage** and **Status** (**Low Coverage**, **Healthy**, **No Recent Sales** or **Insufficient History**).
+
+In the **Actions** column:
+- **Info icon:** view the ADU breakdown and consumption.
+- **Tag icon:** reclassify the item's movement category.
+
+### Targets & Velocity
+Click **Targets & Velocity** to set, for each tier (**FAST**, **MEDIUM**, **SLOW**):
+
+- **Buffer Target (days):** coverage at or below this triggers a Low Coverage alert (for example 7, 14 and 30 days).
+- **Actual Velocity Cutoff (ADU):** the daily usage at which the system classifies an item as FAST or MEDIUM (for example FAST at 15 or more per day, MEDIUM at 3 or more, SLOW below 3).
+
+Click **Save Settings** to apply.
+
+### Bulk Classifier
+Click **Bulk Classifier** to set many items' Buffer Policy at once:
+
+- Choose the **Scope Branch**.
+- Drag product cards between the **FAST**, **MEDIUM** and **SLOW** columns, or use the **F**, **M** and **S** buttons on a card. To move several at once, tick them and use a column's assign button.
+- **Reset Board** discards your changes. Click **Save & Apply All Changes** to save.
+
+### Other buttons
+- **Export CSV:** download the table.
+- **Refresh:** recalculate with the latest data.
+`,
+      },
+      {
+        id: 'theoretical-vs-actual',
+        title: 'Theoretical vs Actual Usage',
+        shot: 'inventory-variance',
+        appPath: 'Inventory Maintenance › Store Inventory › Theo. Usage Vs Actual Usage',
+        summary: 'Reconcile what you should have used against what you actually used, item by item.',
+        body: `
+**Theoretical Usage Vs Actual Usage** reconciles your physical inventory against what your sales say you should have used, and shows the variance for each item.
+
+### Run the report
+1. Choose the **Branch**.
+2. Choose a **Period** (for example **This Year**) or set a **Date Range**.
+3. Click **Apply**.
+4. Search by item name or barcode. Click **Export Excel** to download.
+
+### Read the columns
+- **Beginning Inventory:** stock at the start of the period.
+- **Delivery In**, **Transfer In** and **Transfer Out:** stock received, moved in from other locations, and moved out.
+- **Total Stocks:** the stock available during the period.
+- **Ending Inventory:** the stock counted at the end.
+- **Actual Usage:** what was really used, worked out from the counts.
+- **Theoretical Usage:** what should have been used, based on sales and recipes.
+- **Theoretical Ending Inventory:** what the ending stock should be if usage matched the recipes.
+- **Total Variance:** the difference between theoretical and actual. Investigate large variances for waste, spills, theft or recipe errors.
+
+> Accurate results depend on up-to-date recipes in **Composition** and regular **physical counts**.
 `,
       },
     ],

@@ -26,6 +26,17 @@ await context.addInitScript(s => {
 }, session);
 
 const page = await context.newPage();
+// Stop early if the saved login has expired: the app still loads, but every data request returns 401
+// and the screenshots would show empty pages.
+let unauthorized = 0;
+page.on('response', r => { if (r.status() === 401 && r.url().includes('/kwikpos-live')) unauthorized++; });
+async function assertSignedIn() {
+  if (unauthorized > 0) {
+    console.error('Session expired (the API returned 401). Sign in again with: node tools/login.mjs');
+    await browser.close();
+    process.exit(2);
+  }
+}
 const results = [];
 for (const route of routes) {
   const slug = route.slice(2).replace(/[\/]/g, '-');
@@ -35,6 +46,7 @@ for (const route of routes) {
     await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(/sales|dashboard|inventory/.test(route) ? 8000 : 4000);
     if (page.url().includes('#/login')) { results.push({ route, slug, error: 'redirected to login' }); continue; }
+    await assertSignedIn();
     // Stop the hover-to-expand drawer menu from opening during the full-page capture.
     await page.addStyleTag({ content: '.layout-sidebar{pointer-events:none!important}' });
     await page.mouse.move(1430, 890);

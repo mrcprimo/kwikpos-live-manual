@@ -983,6 +983,150 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  // ═════════════ Added pages: attendance, BIR, custom report, inventory items, BOM, demand, variance
+  {
+    id: 'staff-attendance', title: 'Check staff attendance', topic: ['sales-reports', 'staff-attendance'],
+    route: 'sales/attendance', navigate: 'Sales › Reports › Staff Attendance',
+    shots: [
+      {
+        markers: [
+          sel('p-multiselect', 'Choose the branch(es). You can also narrow by collection or group.', 2),
+          sel('p-calendar', 'Pick the month.'),
+          sel('input[placeholder^="Search staff"]', 'Find a staff member by name, or use **Filter by Staff Name**.'),
+          t('Late (Mins)', 'Read each day\'s **Time In**, **Time Out**, **Late (Mins)** and **OT (Hrs)**.'),
+          b('Export DTR', 'Click **Export DTR** to download the time records.'),
+          b('Shift Settings', 'Click **Shift Settings** to set shift hours and the grace period.'),
+        ],
+      },
+      {
+        open: 'Shift Settings', crop: 'dialog',
+        markers: [
+          f('Global Shift Start', 'Set the **Global Shift Start** for everyone.'),
+          f('Global Shift End', 'Set the **Global Shift End**.'),
+          f('Grace Period', 'Set the **Grace Period (Mins)**: minutes after the start that still count as on time.'),
+          t('Default Shift Start', 'Optional: give a staff member their own start and end time. Blank times use the global shift.'),
+          { target: { dialogButton: 'Reset All to Global' }, text: '**Reset All to Global** clears every individual schedule.' },
+          { target: { dialogButton: 'Save Changes' }, text: 'Click **Save Changes**.' },
+        ],
+      },
+    ],
+  },
+  page({
+    id: 'run-bir-report', title: 'Run the BIR report', topic: ['sales-reports', 'bir-report'],
+    route: 'sales/birreport', navigate: 'Sales › Reports › BIR Report',
+    markers: [
+      sel('p-calendar', 'Choose the **Month**.'),
+      f('Branch', 'Choose the **Branch** (one at a time).'),
+      b('Apply', 'Click **Apply** to load the report.'),
+      b('Excel', 'Click **Excel** to download it.'),
+      t('Gross Sales', 'Check the totals: **Gross Sales**, **Net Sales**, **Total Deductions** and **VAT Payable**.'),
+    ],
+  }),
+  {
+    id: 'build-custom-report', title: 'Build a custom report', topic: ['sales-reports', 'custom-report'],
+    route: 'sales/custom-report', navigate: 'Sales › Reports › Custom Report',
+    shots: [
+      {
+        markers: [
+          sel('p-dropdown', 'Choose the year.'),
+          b('ALL', 'Choose **ALL** months or a single month.'),
+          f('Report Name', 'Enter a **Report Name**.'),
+          f('Data Source', 'Choose the **Data Source**.'),
+          t('Calculation Type', 'Choose **Sales** (amount) or **Count** (items sold).'),
+          t('Chart Type', 'Choose a **Pie**, **Vertical Bar** or **Horizontal Bar** chart.'),
+          t('Create your first group', 'Click **Create your first group**.'),
+          t('Live Preview', 'Watch the **Live Preview** update.'),
+          b('Save Report', 'Click **Save Report**.'),
+        ],
+      },
+      {
+        view: [{ text: 'Create your first group' }], crop: 'dialog',
+        markers: [
+          f('Group Name', 'Name the group (for example "Chocolate Flavors").'),
+          f('Select Items', 'Choose the items in the group. Each item can be in only one group.'),
+          { target: { dialogButton: 'Save' }, text: 'Click **Save**. Add more groups the same way.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'set-up-inventory-items', title: 'Set up a branch\'s inventory items', topic: ['product-maintenance', 'inventory-items'],
+    route: 'product/inventoryitems', navigate: 'Product Maintenance › Product › Inventory Items',
+    shots: [
+      {
+        markers: [
+          t('Saved Inventory Configurations', 'The cards show your saved setups, available templates and branches with a custom inventory.'),
+          t('Source Templates (', 'Open the **Source Templates** tab.'),
+        ],
+      },
+      {
+        view: [{ text: 'Go to Source Templates' }],
+        markers: [
+          sel('input[placeholder^="Search template"]', 'Find the product template.'),
+          b('Configure Exclusions', 'Click **Configure Exclusions** on its row, choose the branches and the raw materials to exclude, then save.'),
+          t('Saved Inventory Materials (', 'Your saved setup appears under **Saved Inventory Materials**, where **Edit** changes it.'),
+        ],
+      },
+    ],
+  },
+  page({
+    id: 'read-bom-report', title: 'Check ingredient use against sales', topic: ['store-inventory', 'bom-report'],
+    route: 'inventory/bomreport', navigate: 'Inventory Maintenance › Store Inventory › BOM Report',
+    markers: [
+      sel('p-dropdown', 'Choose the branch.'),
+      sel('p-calendar', 'Set the date range.'),
+      t('Unaccounted Variance', 'Compare **Total Target Consumption** with **Actual Physical Usage**. **Unaccounted Variance** is the difference.'),
+      sel('input[placeholder^="Search finished"]', 'Search by product, barcode or material.'),
+      b('Export Excel', 'Click **Export Excel** to download.'),
+    ],
+  }),
+  {
+    id: 'monitor-stock-demand', title: 'Monitor stock coverage and reorder', topic: ['store-inventory', 'stock-demand'],
+    route: 'inventory/stock-demand', navigate: 'Inventory Maintenance › Store Inventory › Stock Demand',
+    shots: [
+      {
+        markers: [
+          t('Low Coverage Alerts', '**Low Coverage Alerts** counts items that need reordering.'),
+          f('Branch', 'Filter by **Branch**, **Classification** or **Status**.'),
+          b('Velocity Drift', '**Velocity Drift** shows items whose policy doesn\'t match their real sales speed.'),
+          sel('th:nth-child(7)', '**Coverage** is how many days the stock will last.'),
+          sel('button[ptooltip^="View ADU"]', 'The **info icon** shows the usage breakdown.'),
+          sel('button[ptooltip^="Reclassify"]', 'The **tag icon** changes an item\'s movement class.'),
+          b('Targets & Velocity', 'Click **Targets & Velocity** to set the alert thresholds.'),
+          b('Bulk Classifier', 'Click **Bulk Classifier** to classify many items at once.'),
+        ],
+      },
+      {
+        open: 'Targets & Velocity', crop: 'dialog',
+        markers: [
+          t('FAST Movement Tier', 'Each tier (**FAST**, **MEDIUM**, **SLOW**) has its own settings.'),
+          f('Buffer Target', 'Set the **Buffer Target** days. Coverage at or below this raises a Low Coverage alert.'),
+          f('Actual Velocity Cutoff', 'Set the daily usage (ADU) at which the system puts an item in this tier.'),
+          { target: { dialogButton: 'Save Settings' }, text: 'Click **Save Settings**.' },
+        ],
+      },
+      {
+        open: 'Bulk Classifier', crop: 'dialog',
+        markers: [
+          f('Scope Branch', 'Choose the branch.'),
+          t('Product Catalog', 'Drag products from the **Product Catalog** into a column, or tick them and use the **F**, **M** or **S** buttons on each card.'),
+          t('FAST Movement', 'The columns show each class and its target days.'),
+          { target: { dialogButton: 'Save & Apply All Changes' }, text: 'Click **Save & Apply All Changes**. **Reset Board** discards them.' },
+        ],
+      },
+    ],
+  },
+  page({
+    id: 'compare-usage', title: 'Compare theoretical and actual usage', topic: ['store-inventory', 'theoretical-vs-actual'],
+    route: 'inventory/variance', navigate: 'Inventory Maintenance › Store Inventory › Theo. Usage Vs Actual Usage',
+    markers: [
+      sel('p-dropdown', 'Choose the **Branch**.', 0),
+      sel('p-dropdown', 'Choose a **Period**, or set a **Date Range**.', 1),
+      b('Apply', 'Click **Apply**.'),
+      t('Actual Usage', 'Compare **Actual Usage** with **Theoretical Usage**. Scroll right for **Total Variance**.'),
+      b('Export Excel', 'Click **Export Excel** to download.'),
+    ],
+  }),
 ];
 
 /** Single page-level shot. */
